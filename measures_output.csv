@@ -1,0 +1,36 @@
+comp_type,measure,value
+ALL,volume,30945.0
+ALL,median_hours_to_close,15.55
+ALL,p90_hours_to_close,93.16
+ALL,open_backlog,3053.0
+ALL,share_closed_within_allowed_pct,58.4
+CONTAMINATED WATER,volume,1552.0
+CONTAMINATED WATER,median_hours_to_close,13.8
+CONTAMINATED WATER,p90_hours_to_close,55.74
+CONTAMINATED WATER,open_backlog,152.0
+CONTAMINATED WATER,share_closed_within_allowed_pct,67.22
+LEAKAGE,volume,9146.0
+LEAKAGE,median_hours_to_close,20.97
+LEAKAGE,p90_hours_to_close,93.14
+LEAKAGE,open_backlog,923.0
+LEAKAGE,share_closed_within_allowed_pct,54.19
+LOW PRESSURE,volume,4444.0
+LOW PRESSURE,median_hours_to_close,27.48
+LOW PRESSURE,p90_hours_to_close,125.62
+LOW PRESSURE,open_backlog,444.0
+LOW PRESSURE,share_closed_within_allowed_pct,66.64
+METER FAULT,volume,617.0
+METER FAULT,median_hours_to_close,52.9
+METER FAULT,p90_hours_to_close,251.54
+METER FAULT,open_backlog,62.0
+METER FAULT,share_closed_within_allowed_pct,58.47
+NO WATER,volume,7379.0
+NO WATER,median_hours_to_close,9.45
+NO WATER,p90_hours_to_close,42.34
+NO WATER,open_backlog,694.0
+NO WATER,share_closed_within_allowed_pct,57.4
+SEWER OVERFLOW,volume,3788.0
+SEWER OVERFLOW,median_hours_to_close,6.38
+SEWER OVERFLOW,p90_hours_to_close,28.25
+SEWER OVERFLOW,open_backlog,377.0
+SEWER OVERFLOW,share_closed_within_allowed_pct,57.21
