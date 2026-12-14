@@ -1,3 +1,6 @@
 __pycache__/
 .venv/
 kjsl.duckdb
+*.zip
+*.duckdb
+KJSL_complaints_20*.csv
