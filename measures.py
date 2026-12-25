@@ -1,4 +1,5 @@
 """Five complaint measures for KJSL. All calculations live in this module only."""
+import re
 import pandas as pd
 
 TYPE_MAP = {
@@ -22,6 +23,14 @@ def parse_dates(series):
     return out
 
 
+def clean_zone(value):
+    """ZONE 1 / Zone 1 / Z-01 -> 'ZONE 1'; ZONE-4 / Z-04 -> 'ZONE 4'; blank -> 'UNKNOWN'."""
+    if pd.isna(value):
+        return "UNKNOWN"
+    m = re.match(r"^(?:ZONE|Z)[\s-]*0*(\d+)([A-Z]?)$", str(value).strip().upper())
+    return f"ZONE {int(m.group(1))}{m.group(2)}" if m else "UNKNOWN"
+
+
 def prepare(raw):
     """Turn the raw 'complaints' table into the clean frame the measures use."""
     df = pd.DataFrame({
@@ -30,6 +39,7 @@ def prepare(raw):
         "opened": parse_dates(raw["REG_DT"]),
         "closed": parse_dates(raw["CLOSE_DT"]),
         "status": raw["STATUS"].str.strip().str.upper(),
+        "zone": raw["ZONE"].map(clean_zone),
     })
     df["is_closed"] = df["status"].isin(["CLOSED", "RESOLVED"]) & df["closed"].notna()
     df["hours_to_close"] = (df["closed"] - df["opened"]).dt.total_seconds() / 3600
@@ -73,3 +83,43 @@ def share_closed_within_allowed_time(df, targets):
     if closed.empty:
         return float("nan")
     return 100 * (closed["hours_to_close"] <= closed["allowed"]).mean()
+
+
+def _find_col(df, word):
+    """Find the column whose name contains the word (case ignored)."""
+    for c in df.columns:
+        if word in c.lower():
+            return c
+    raise KeyError(f"No column with '{word}' in {list(df.columns)}")
+
+
+def summer_no_water_by_zone(df, start="2026-04-01", end="2026-06-30"):
+    """Number of NO WATER complaints per zone, registered from start to end (inclusive)."""
+    d = df[(df["comp_type"] == "NO WATER")
+           & (df["opened"] >= pd.Timestamp(start))
+           & (df["opened"] < pd.Timestamp(end) + pd.Timedelta(days=1))]
+    return d.groupby("zone").size().rename("no_water_complaints")
+
+
+def tankers_by_zone(tanker_log, start="2026-04-01", end="2026-06-30"):
+    """Tankers sent per zone from the tanker log (one row per trip).
+    Columns are found by name: one containing 'date', 'zone' and 'tanker'."""
+    date_c = _find_col(tanker_log, "date")
+    zone_c = _find_col(tanker_log, "zone")
+    num_c = _find_col(tanker_log, "tanker")
+    t = pd.DataFrame({
+        "date": pd.to_datetime(tanker_log[date_c], dayfirst=True, errors="coerce"),
+        "zone": tanker_log[zone_c].map(clean_zone),
+        "n": pd.to_numeric(tanker_log[num_c], errors="coerce"),
+    })
+    t = t[(t["date"] >= pd.Timestamp(start))
+          & (t["date"] < pd.Timestamp(end) + pd.Timedelta(days=1))]
+    return t.groupby("zone")["n"].sum().rename("tankers_sent")
+
+
+def summer_preparedness(df, tanker_log, start="2026-04-01", end="2026-06-30"):
+    """One table: per zone, no-water complaints and tankers sent, most complaints first."""
+    out = pd.concat([summer_no_water_by_zone(df, start, end),
+                     tankers_by_zone(tanker_log, start, end)], axis=1).fillna(0)
+    out = out.astype(int).reset_index().rename(columns={"index": "zone"})
+    return out.sort_values("no_water_complaints", ascending=False).reset_index(drop=True)

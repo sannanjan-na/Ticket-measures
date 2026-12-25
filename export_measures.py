@@ -25,3 +25,14 @@ for name, g in groups:
 out = pd.DataFrame(rows, columns=["comp_type", "measure", "value"]).round(2)
 out.to_csv(os.path.join(folder, "measures_output.csv"), index=False)
 print(out.to_string(index=False))
+
+# Summer preparedness (needs the tanker log CSV in this folder, name starting with "tanker")
+import glob
+logs = glob.glob(os.path.join(folder, "tanker*.csv"))
+if logs:
+    summer = measures.summer_preparedness(df, pd.read_csv(logs[0]))
+    summer.to_csv(os.path.join(folder, "summer_preparedness.csv"), index=False)
+    print()
+    print(summer.to_string(index=False))
+else:
+    print("Tanker log not found yet (tanker*.csv), summer table skipped.")
